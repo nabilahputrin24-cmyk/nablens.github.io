@@ -1,0 +1,238 @@
+</html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NabLens</title>
+
+<style>
+body{font-family:Arial;margin:0;background:#fff0f5}
+header{display:flex;justify-content:space-between;background:#d63384;color:#fff;padding:12px 16px;box-shadow:0 2px 6px rgba(0,0,0,0.1)}
+nav a{color:white;margin:0 10px;text-decoration:none;cursor:pointer;font-weight:bold}
+nav a:hover{opacity:0.8}
+.banner{text-align:center;padding:60px;background:linear-gradient(135deg,#ffb6c1,#ffc0cb);color:#5a0f2e}
+.banner button{background:#d63384;color:white;border:none;padding:10px 20px;border-radius:6px;cursor:pointer}
+.banner button:hover{background:#b82e6f}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;padding:15px}
+.card{border:none;padding:12px;text-align:center;background:white;border-radius:12px;box-shadow:0 4px 10px rgba(0,0,0,0.08);transition:0.3s}
+.card:hover{transform:translateY(-5px)}
+.card img{width:100%;border-radius:8px}
+.hidden{display:none}
+input,select{padding:8px;margin:5px;border-radius:6px;border:1px solid #ccc}
+button{cursor:pointer}
+.section{padding:30px;text-align:center}
+.review{background:white;margin:10px auto;padding:15px;border-radius:10px;max-width:400px;box-shadow:0 2px 8px rgba(0,0,0,0.1)}
+.wa-btn{background:#25D366;color:white;padding:12px 20px;border:none;border-radius:8px;text-decoration:none;display:inline-block;margin-top:10px}
+@media(max-width:768px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}}
+</style>
+
+</head>
+<body>
+
+<header>
+<h1>NabLens</h1>
+<nav>
+<a onclick="showPage('home')">Home</a>
+<a onclick="showPage('products')">Produk</a>
+<a onclick="showPage('reviews')">Review</a>
+<a onclick="showPage('admin')">Admin</a>
+</nav>
+</header>
+
+<!-- HOME -->
+<div id="home">
+<section class="banner">
+<h2>Kacamata Stylish 😎</h2>
+<p>Elegan, modern, dan cocok untuk semua gaya</p>
+<button onclick="showPage('products')">Lihat Produk</button>
+<br><br>
+<a class="wa-btn" href="https://wa.me/6282169500290" target="_blank">Hubungi via WhatsApp</a>
+</section>
+</div>
+
+<!-- PRODUCTS -->
+<div id="products" class="hidden">
+<h1 style="text-align:center;color:#d63384">Produk</h1>
+
+<div style="text-align:center">
+<input type="text" id="search" placeholder="Cari...">
+<select id="materialFilter">
+<option value="">Semua</option>
+<option value="Soda-Lime">Soda-Lime</option>
+<option value="Polycarbonate">Polycarbonate</option>
+</select>
+<input type="range" id="priceRange" min="0" max="500" value="500">
+<span id="priceValue">500</span>
+</div>
+
+<div id="productList" class="grid"></div>
+</div>
+
+<!-- DETAIL -->
+<div id="detailPage" class="hidden">
+<div id="detail" style="text-align:center;padding:20px"></div>
+<a class="wa-btn" href="https://wa.me/6282169500290" target="_blank">Pesan via WhatsApp</a>
+<br><br>
+<button onclick="showPage('products')">Kembali</button>
+</div>
+
+<!-- REVIEWS -->
+<div id="reviews" class="hidden section">
+<h2 style="color:#d63384">Review Pelanggan</h2>
+<div class="review">
+<p>"Kacamatanya bagus banget, ringan dan stylish!"</p>
+<b>- Nabilah ⭐⭐⭐⭐⭐</b>
+</div>
+<div class="review">
+<p>"Pengiriman cepat dan kualitas premium"</p>
+<b>- Aisyah ⭐⭐⭐⭐</b>
+</div>
+<div class="review">
+<p>"Desainnya elegan, suka banget sama warna pinknya"</p>
+<b>- Siti ⭐⭐⭐⭐⭐</b>
+</div>
+</div>
+
+<!-- ADMIN -->
+<div id="admin" class="hidden">
+
+<div id="loginBox" style="text-align:center;padding:20px">
+<input id="username" placeholder="Username">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+</div>
+
+<div id="dashboard" class="hidden" style="padding:20px">
+<h2>Admin Panel</h2>
+<button onclick="addProduct()">Tambah Produk</button>
+<table id="productTable"></table>
+</div>
+
+</div>
+
+<script>
+let products = JSON.parse(localStorage.getItem("products")) || [
+{id:1,name:"NabLens Classic",material:"Soda-Lime",price:150,img:"https://images.unsplash.com/photo-1511499767150-a48a237f0083",desc:"Kacamata klasik elegan"},
+{id:2,name:"NabLens Pro",material:"Polycarbonate",price:250,img:"https://images.unsplash.com/photo-1517841905240-472988babdf9",desc:"Ringan dan kuat"},
+{id:3,name:"NabLens Pink Edition",material:"Polycarbonate",price:300,img:"https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f",desc:"Desain pink elegan"}
+];
+
+let users = [{username:"admin",password:"admin123"}];
+
+function saveProducts(){
+localStorage.setItem("products", JSON.stringify(products));
+}
+
+function showPage(page){
+document.querySelectorAll("body > div").forEach(d=>d.classList.add("hidden"));
+document.getElementById(page).classList.remove("hidden");
+}
+
+function renderProducts(list){
+const container=document.getElementById("productList");
+container.innerHTML="";
+list.forEach(p=>{
+container.innerHTML+=`
+<div class="card">
+<img src="${p.img}">
+<h3>${p.name}</h3>
+<p>$${p.price}</p>
+<button onclick="showDetail(${p.id})">Detail</button>
+</div>`;
+});
+}
+
+function filterProducts(){
+const search=document.getElementById("search").value.toLowerCase();
+const material=document.getElementById("materialFilter").value;
+const price=document.getElementById("priceRange").value;
+
+const filtered=products.filter(p=>
+p.name.toLowerCase().includes(search)&&
+(material===""||p.material===material)&&
+p.price<=price
+);
+
+renderProducts(filtered);
+}
+
+document.getElementById("search").addEventListener("input",filterProducts);
+document.getElementById("materialFilter").addEventListener("change",filterProducts);
+
+document.getElementById("priceRange").addEventListener("input",e=>{
+document.getElementById("priceValue").innerText=e.target.value;
+filterProducts();
+});
+
+function showDetail(id){
+const p=products.find(x=>x.id===id);
+document.getElementById("detail").innerHTML=`
+<img src="${p.img}" width="250" style="border-radius:10px">
+<h2>${p.name}</h2>
+<p>${p.desc}</p>
+<p><b>$${p.price}</b></p>
+<button>Beli</button>
+`;
+showPage("detailPage");
+}
+
+function login(){
+const u=username.value;
+const p=password.value;
+const user=users.find(x=>x.username===u&&x.password===p);
+if(user){
+loginBox.classList.add("hidden");
+dashboard.classList.remove("hidden");
+loadTable();
+}else alert("Login gagal");
+}
+
+function loadTable(){
+const table=document.getElementById("productTable");
+table.innerHTML="";
+products.forEach(p=>{
+table.innerHTML+=`
+<tr>
+<td>${p.name}</td>
+<td>${p.price}</td>
+<td>
+<button onclick="editProduct(${p.id})">Edit</button>
+<button onclick="deleteProduct(${p.id})">Delete</button>
+</td>
+</tr>`;
+});
+}
+
+function addProduct(){
+const name=prompt("Nama");
+const price=parseInt(prompt("Harga"));
+if(!name||price<=0)return alert("Invalid");
+products.push({id:Date.now(),name,price,material:"Soda-Lime",img:"https://images.unsplash.com/photo-1511499767150-a48a237f0083",desc:"Produk baru"});
+saveProducts();
+loadTable();
+}
+
+function deleteProduct(id){
+const i=products.findIndex(p=>p.id===id);
+products.splice(i,1);
+saveProducts();
+loadTable();
+}
+
+function editProduct(id){
+const p=products.find(x=>x.id===id);
+const name=prompt("Nama",p.name);
+const price=parseInt(prompt("Harga",p.price));
+if(!name||price<=0)return;
+p.name=name;p.price=price;
+saveProducts();
+loadTable();
+}
+
+renderProducts(products);
+</script>
+
+</body>
+</html>
